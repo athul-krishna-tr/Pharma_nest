@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    <h1>Welcome to PharmaNest 💊</h1>
+
+    <p>Your Health, Delivered to Your Door.</p>
+
+    
+<h2>Shop by Category</h2>
+
+<div class="category-list">
+
+    <a href="{% url 'home' %}"
+       class="{% if not selected_category %}active{% endif %}">
+        All Products
+    </a>
+
+    {% for category in categories %}
+
+        <a href="{% url 'home' %}?category={{ category.id }}"
+           class="{% if selected_category == category.id|stringformat:'s' %}active{% endif %}">
+            {{ category.name }}
+        </a>
+
+    {% endfor %}
+
+</div>
+
+    <h1>Our Products</h1>
+
+<div class="product-container">
+
+    {% for product in products %}
+
+        <div class="product-card">
+
+            {% if product.image %}
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                    class="product-image"
+                >
+            {% else %}
+                <div class="no-image">
+                    No Image Available
+                </div>
+            {% endif %}
+
+            <h3>{{ product.name }}</h3>
+
+            <p>{{ product.description }}</p>
+
+            <p>
+                <strong>Category:</strong>
+                {{ product.category.name }}
+            </p>
+
+            <p>
+                <strong>Price:</strong>
+                ₹{{ product.price }}
+            </p>
+
+            <p>
+                <strong>Stock:</strong>
+                {{ product.stock }}
+            </p>
+
+            
+            <form
+                method="POST"
+                action="{% url 'add_to_cart' product.id %}">
+                {% csrf_token %}
+                <button type="submit">
+                    🛒 Add to Cart
+                </button>
+            </form>
+
+        </div>
+
+    {% empty %}
+
+        <p>No products available yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

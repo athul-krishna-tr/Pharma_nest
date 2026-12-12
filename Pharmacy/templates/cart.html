@@ -1,0 +1,106 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 class="cart-title">🛒 My Cart</h1>
+
+{% if cart_items %}
+
+    <div class="cart-container">
+
+        {% for item in cart_items %}
+
+            <div class="cart-card">
+
+                {% if item.product.image %}
+                    <img
+                        src="{{ item.product.image.url }}"
+                        alt="{{ item.product.name }}"
+                        class="cart-image"
+                    >
+                {% endif %}
+
+                <h3>{{ item.product.name }}</h3>
+
+                <p>
+                    Price: ₹{{ item.product.price }}
+                </p>
+
+                <p>
+                    Quantity: {{ item.quantity }}
+                </p>
+
+                <div class="quantity-buttons">
+
+                    <form
+                        method="POST"
+                        action="{% url 'update_cart' item.product.id %}"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="decrease"
+                        >
+                            ➖
+                        </button>
+
+                    </form>
+
+                    <span>{{ item.quantity }}</span>
+
+                    <form
+                        method="POST"
+                        action="{% url 'update_cart' item.product.id %}"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="increase"
+                        >
+                            ➕
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <p>
+                    Subtotal: ₹{{ item.subtotal }}
+                </p>
+
+                <form
+                    method="POST"
+                    action="{% url 'remove_from_cart' item.product.id %}"
+                >
+                    {% csrf_token %}
+
+                    <button type="submit" class="remove-button">
+                         Remove
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <h2 class="cart-total">
+        Total: ₹{{ total }}
+    </h2>
+
+{% else %}
+
+    <p class="empty-cart">
+        Your cart is empty.
+    </p>
+
+{% endif %}
+
+{% endblock %}

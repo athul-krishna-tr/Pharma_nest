@@ -1,0 +1,168 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manage Products - PharmaNest{% endblock %}
+
+{% block content %}
+
+<div class="manage-container">
+
+    <h1>Manage Products</h1>
+
+    <!-- ADD / EDIT PRODUCT FORM -->
+    <div class="product-form">
+
+        {% if product %}
+            <h2>Edit Product</h2>
+            <form method="POST"
+                  action="{% url 'update_product' product.id %}"
+                  enctype="multipart/form-data">
+        {% else %}
+            <h2>Add New Product</h2>
+            <form method="POST"
+                  action="{% url 'manage_products' %}"
+                  enctype="multipart/form-data">
+        {% endif %}
+
+            {% csrf_token %}
+
+            <label>Product Name</label>
+            <input
+                type="text"
+                name="name"
+                value="{{ product.name|default:'' }}"
+                required
+            >
+
+            <label>Description</label>
+            <textarea
+                name="description"
+                required
+            >{{ product.description|default:'' }}</textarea>
+
+            <label>Category</label>
+            <select name="category" required>
+                <option value="">Select Category</option>
+
+                {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {% if product and product.category_id == category.id %}selected{% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Price (₹)</label>
+            <input
+                type="number"
+                name="price"
+                step="0.01"
+                min="0"
+                value="{{ product.price|default:'' }}"
+                required
+            >
+
+            <label>Stock</label>
+            <input
+                type="number"
+                name="stock"
+                min="0"
+                value="{{ product.stock|default:'' }}"
+                required
+            >
+
+            <label>Product Image</label>
+            <input
+                type="file"
+                name="image"
+                accept="image/*"
+            >
+
+            {% if product and product.image %}
+                <p>Current image:</p>
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                    width="100"
+                >
+            {% endif %}
+
+            {% if product %}
+                <button type="submit">Update Product</button>
+                <a href="{% url 'manage_products' %}">Cancel</a>
+            {% else %}
+                <button type="submit">Add Product</button>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+    <!-- PRODUCT LIST -->
+    <h2>All Products</h2>
+
+    <div class="product-container">
+
+        {% for item in products %}
+
+            <div class="product-card">
+
+                {% if item.image %}
+                    <img
+                        src="{{ item.image.url }}"
+                        alt="{{ item.name }}"
+                        class="product-image"
+                    >
+                {% else %}
+                    <div class="no-image">
+                        No Image Available
+                    </div>
+                {% endif %}
+
+                <h3>{{ item.name }}</h3>
+
+                <p>{{ item.description }}</p>
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ item.category.name }}
+                </p>
+
+                <p>
+                    <strong>Price:</strong>
+                    ₹{{ item.price }}
+                </p>
+
+                <p>
+                    <strong>Stock:</strong>
+                    {{ item.stock }}
+                </p>
+
+                <a href="{% url 'update_product' item.id %}">
+                    Edit
+                </a>
+
+                <form
+                    method="POST"
+                    action="{% url 'delete_product' item.id %}"
+                    onsubmit="return confirm('Are you sure you want to delete this product?');"
+                >
+                    {% csrf_token %}
+                    <button type="submit">Delete</button>
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p>No products available yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
